@@ -17,7 +17,7 @@ function M:new()
 	o.filter_stack = {
 		o._window_option_filter,
 		o._buffer_options_filter,
-		o._file_path_contains_filter,
+		o._file_name_contains_filter,
 		o._file_path_contains_filter,
 		o._current_window_filter,
 		o._unfocusable_windows_filter,
@@ -122,12 +122,12 @@ function M:_file_name_contains_filter(windows)
 		return util.tbl_filter(windows, function(winid)
 			local bufid = vim.api.nvim_win_get_buf(winid)
 			local filepath = vim.api.nvim_buf_get_name(bufid)
-			local filename = filepath:match('^.*/(.+)$')
+			local filename = vim.fn.fnamemodify(filepath, ':t')
 
 			local has_match = util.tbl_any(
 				self.file_name_contains,
 				function(exp_name)
-					if filename:find(exp_name) then
+					if filename:find(exp_name, 1, true) then
 						return true
 					end
 				end
